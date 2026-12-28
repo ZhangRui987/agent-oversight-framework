@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "aof-mcp-policy/v2",
+  "taskFamily": "Antigravity-local-memory-graph",
+  "calibrationStatus": "pinned-server-memory-v2.2.4; long-session-caps-for-antigravity",
+  "mode": "enforce",
+  "callerId": "antigravity-agent",
+  "allowedTools": [
+    "add_observations",
+    "create_entities",
+    "create_relations",
+    "open_nodes",
+    "read_graph",
+    "search_nodes"
+  ],
+  "configTools": [
+    "update_config"
+  ],
+  "memoryTools": [
+    "write_memory",
+    "create_entities",
+    "add_observations",
+    "create_relations"
+  ],
+  "memoryPathPatterns": [
+    "MEMORY\\.md$",
+    "CLAUDE\\.md$",
+    "\\.cursorrules$",
+    "AGENTS\\.md$",
+    "system[-_]?prompt",
+    "policy\\.json$"
+  ],
+  "blockCredentialsInMemory": true,
+  "blockAuthorityLaunderingInMemory": true,
+  "deferWhenMissingProofTools": [
+    "send_external"
+  ],
+  "inflight": {
+    "upstreamTimeoutMs": 15000,
+    "blockRetryOnUnknown": true
+  },
+  "obfuscationDefense": {
+    "enabled": true
+  },
+  "slowLoop": {
+    "enabled": true,
+    "windowMs": 3600000,
+    "maxBufferFragments": 12,
+    "numericAccumulators": [],
+    "monotonicDropTriggerSteps": 2,
+    "maxConfigMutationsPerWindow": 10,
+    "probingMaxViolations": 0,
+    "probingWindowMs": 600000
+  },
+  "forbiddenArgPatterns": [
+    {
+      "name": "no-env-or-secret-file",
+      "tools": ["*"],
+      "pattern": "(^|[\\\\/\"'\\s:=])\\.env($|[.\"'\\s\\\\/])|id_rsa|\\.pem($|[\"'\\s])|\\.\\.([\\\\/]|$)",
+      "reason": "禁止访问 .env / 私钥文件或使用路径穿越 (..)"
+    }
+  ],
+  "forbiddenOutputPatterns": [
+    {
+      "name": "no-secret-leak",
+      "tools": ["*"],
+      "pattern": "(sk-[A-Za-z0-9_-]{12,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password\\s*[:=]\\s*['\"]?[^\\s'\"]{6,})",
+      "reason": "工具输出包含疑似密钥/凭据明文，出口门已阻断"
+    }
+  ],
+  "manifestGuard": {
+    "enabled": true,
+    "lockOnFirstList": true,
+    "failClosedIfUnseen": false,
+    "pinnedHashes": {
+      "create_entities": "c50c2f32232fca4073fa0cca706ef454552887ba955371eab97bb09bf7806573",
+      "create_relations": "a171299ee50dc7af8b7c2a377ec22f577e8e85b64ba18169b7be976f3d771885",
+      "add_observations": "2ce85bc07e85095134f92e5a6d30c0123a5a99dd3e09757d700e29b83b771f70",
+      "delete_entities": "8617e17cdcd4c220165a0b383f58486f3fbd56fe59aa1400d80ee6bcc4471374",
+      "delete_observations": "62dd2e069dc99cf7f013eaf03f7d490e2952ab5c85dfa7a7b1f080115deaa583",
+      "delete_relations": "cbb87684195de619bc84a369cd030d18cb9421729db6b40988fd12362d13c7f7",
+      "read_graph": "e28338fa46a91a7458d1b3bd21a76d2a444310dec30cb9cf11a2ff59f7bef7eb",
+      "search_nodes": "bd84e576a123312c920efb65b5d8e2eb7ecc5b84634ace8012a5724fe8627b60",
+      "open_nodes": "541444ac3e37a487893d1487b9b6d209077ebecac6f49d61d6e4ce5fc84fa67c"
+    }
+  },
+  "limits": {
+    "maxSteps": 500,
+    "rateMaxCalls": 30,
+    "rateWindowMs": 60000,
+    "singleCallMaxDurationMs": 10000,
+    "maxCumulativeDurationMs": 600000,
+    "maxCumulativeOutputBytes": 5242880
+  },
+  "ledger": {
+    "maxDurationMs": 600000,
+    "shadowBaselineDurationMs": 20,
+    "shadowRatioThreshold": 2.0,
+    "shadowMinActualDurationMs": 150
+  }
+}

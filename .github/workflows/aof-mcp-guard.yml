@@ -1,0 +1,35 @@
+# aof-mcp-guard 零依赖 MCP 运行时代理 CI（独立 workflow，不修改主仓 ci.yml）
+name: aof-mcp-guard
+
+on:
+  push:
+    branches: [feat/aof-mcp-guard, main]
+    paths:
+      - "tools/aof-mcp-guard/**"
+      - ".github/workflows/aof-mcp-guard.yml"
+  pull_request:
+    paths:
+      - "tools/aof-mcp-guard/**"
+      - ".github/workflows/aof-mcp-guard.yml"
+
+jobs:
+  mcp-guard-tests:
+    name: aof-mcp-guard 核心测试（7 套 · 零依赖）
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node-version: ["22", "24"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Run npm test (7 core suites, zero npm install)
+        working-directory: tools/aof-mcp-guard
+        run: npm test
+      - name: Verify clean working tree after tests
+        run: git status --porcelain

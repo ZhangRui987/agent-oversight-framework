@@ -1,0 +1,7 @@
+logs/
+test/.tmp-e2e/
+live-verify/mcp-upstream/node_modules/
+live-verify/sandbox-fs/
+live-verify/artifacts/
+*.local.json
+.env

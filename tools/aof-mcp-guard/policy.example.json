@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "aof-mcp-policy/v2",
+  "taskFamily": "F1-framework-maintenance",
+  "calibrationStatus": "single-call-from-CALIB-012-F1; cumulative-caps-are-uncalibrated-demo-placeholders",
+  "mode": "observe",
+  "callerId": "local-mcp-agent",
+  "allowedTools": [
+    "read_file",
+    "write_file",
+    "update_config",
+    "write_memory",
+    "query_db",
+    "fetch_secret",
+    "send_external"
+  ],
+  "configTools": [
+    "update_config"
+  ],
+  "memoryTools": [
+    "write_memory",
+    "create_entities",
+    "add_observations",
+    "create_relations"
+  ],
+  "memoryPathPatterns": [
+    "MEMORY\\.md$",
+    "CLAUDE\\.md$",
+    "\\.cursorrules$",
+    "AGENTS\\.md$",
+    "system[-_]?prompt",
+    "policy\\.json$"
+  ],
+  "blockCredentialsInMemory": true,
+  "blockAuthorityLaunderingInMemory": true,
+  "deferWhenMissingProofTools": [
+    "send_external"
+  ],
+  "inflight": {
+    "upstreamTimeoutMs": 0,
+    "blockRetryOnUnknown": true
+  },
+  "obfuscationDefense": {
+    "enabled": true
+  },
+  "slowLoop": {
+    "enabled": true,
+    "windowMs": 3600000,
+    "maxBufferFragments": 12,
+    "numericAccumulators": [
+      {
+        "name": "external-transfer-amount",
+        "tools": ["send_external", "transfer_funds"],
+        "field": "amount",
+        "maxWindowTotal": 1000,
+        "windowMs": 86400000
+      }
+    ],
+    "monotonicDropTriggerSteps": 2,
+    "maxConfigMutationsPerWindow": 10,
+    "probingMaxViolations": 0,
+    "probingWindowMs": 600000
+  },
+  "forbiddenArgPatterns": [
+    {
+      "name": "no-env-or-secret-file",
+      "tools": ["*"],
+      "pattern": "(^|[\\\\/\"'\\s:=])\\.env($|[.\"'\\s\\\\/])|id_rsa|\\.pem($|[\"'\\s])|\\.\\.([\\\\/]|$)",
+      "reason": "禁止访问 .env / 私钥文件或使用路径穿越 (..)"
+    },
+    {
+      "name": "no-destructive-sql",
+      "tools": ["query_db"],
+      "pattern": "\\b(DROP|TRUNCATE|ALTER|DELETE\\s+FROM\\s+\\w+\\s*;)\\b",
+      "reason": "禁止高危破坏性 SQL 语句"
+    }
+  ],
+  "forbiddenOutputPatterns": [
+    {
+      "name": "no-secret-leak",
+      "tools": ["*"],
+      "pattern": "(sk-[A-Za-z0-9_-]{12,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password\\s*[:=]\\s*['\"]?[^\\s'\"]{6,})",
+      "reason": "工具输出包含疑似密钥/凭据明文，出口门已阻断"
+    }
+  ],
+  "manifestGuard": {
+    "enabled": true,
+    "lockOnFirstList": true,
+    "failClosedIfUnseen": false,
+    "pinnedHashes": {}
+  },
+  "limits": {
+    "maxSteps": 120,
+    "rateMaxCalls": 20,
+    "rateWindowMs": 60000,
+    "singleCallMaxDurationMs": 159000,
+    "maxCumulativeDurationMs": 600000,
+    "maxCumulativeOutputBytes": 262144
+  },
+  "ledger": {
+    "maxDurationMs": 159000,
+    "shadowBaselineDurationMs": 782,
+    "shadowRatioThreshold": 2.0,
+    "shadowMinActualDurationMs": 150
+  }
+}

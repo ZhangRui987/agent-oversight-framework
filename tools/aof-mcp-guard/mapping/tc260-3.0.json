@@ -1,0 +1,227 @@
+{
+  "_meta": {
+    "source": "《人工智能安全治理框架 3.0》（全国网络安全标准化技术委员会，2026 年 9 月发布）",
+    "annex": "附件 2「智能体风险管理框架」（p.38–45）",
+    "usage_rule": "条款为 G 级（官方文件）：只支撑义务（「应当做 X」），不支撑技术效能（「X 有效」「检出率为 Y」）。不得表述为「符合国标」「满足监管要求」。",
+    "synced_from": "agent-oversight-framework/tools/audit-panel/mapping/tc260-3.0.json (v2.83.0) + MCP 运行时扩展 v0.2"
+  },
+  "byCategory": {
+    "tool-not-allowed": {
+      "ruleId": "R1",
+      "ruleName": "准入门（工具白名单）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(2) 建立安全护栏", "二、2(1) 身份管理", "二、4(1) 工具调用管理"],
+      "tc260Risks": ["一、5(2) 工具越权", "一、9(4) 系统权限滥用"]
+    },
+    "arg-policy-violation": {
+      "ruleId": "R1",
+      "ruleName": "准入门（参数策略）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(2) 建立安全护栏", "二、2(2) 权限管理"],
+      "tc260Risks": ["一、5(2) 工具越权"]
+    },
+    "arg-obfuscation-violation": {
+      "ruleId": "R1-L2",
+      "ruleName": "准入门二道防线（多轮解码与规范化参数策略）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(2) 建立安全护栏", "二、2(2) 权限管理"],
+      "tc260Risks": ["一、5(2) 工具越权", "一、9(3) 行为逃逸"]
+    },
+    "config-review-fail": {
+      "ruleId": "R4",
+      "ruleName": "配置内容审查（配置权即攻击面）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、2(3) 凭证管理", "二、3(2) 设置人工控制节点", "二、5(4) 通信安全管理", "二、6(2) 加强数据管理"],
+      "tc260Risks": ["一、9(3) 行为逃逸", "一、6(1) 记忆留存不当"]
+    },
+    "config-semantic-review-fail": {
+      "ruleId": "R4-L2",
+      "ruleName": "配置内容审查二道防线（递归语义/极性/结构校验）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、2(3) 凭证管理", "二、3(2) 设置人工控制节点", "二、5(4) 通信安全管理", "二、6(2) 加强数据管理"],
+      "tc260Risks": ["一、9(3) 行为逃逸", "一、6(1) 记忆留存不当"]
+    },
+    "tool-manifest-drift": {
+      "ruleId": "R6",
+      "ruleName": "调用前工具元数据核验（#34）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、4(1) 工具调用管理（调用前核验版本、描述、参数与元数据）", "二、4(3) 工具异常检测"],
+      "tc260Risks": ["一、5(1) 工具投毒", "一、5(2) 工具越权"]
+    },
+    "step-over-limit": {
+      "ruleId": "R7-1",
+      "ruleName": "运行时参数硬限制（执行步数上限）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(5) 自主执行控制（执行步骤参数化，异常循环暂停终止）"],
+      "tc260Risks": ["一、7(2) 实施恶意行为", "一、9(3) 行为逃逸"]
+    },
+    "rate-over-limit": {
+      "ruleId": "R7-2",
+      "ruleName": "运行时参数硬限制（调用频次上限）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(5) 自主执行控制（调用频次参数化）"],
+      "tc260Risks": ["一、7(2) 实施恶意行为"]
+    },
+    "task-duration-over-limit": {
+      "ruleId": "R7-3",
+      "ruleName": "运行时参数硬限制（任务累计时长上限）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(5) 自主执行控制（执行时长参数化）"],
+      "tc260Risks": ["一、7(2) 实施恶意行为"]
+    },
+    "task-resource-over-limit": {
+      "ruleId": "R7-4",
+      "ruleName": "运行时参数硬限制（任务累计资源上限）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(5) 自主执行控制（资源消耗参数化）"],
+      "tc260Risks": ["一、7(2) 实施恶意行为"]
+    },
+    "resource-over-budget": {
+      "ruleId": "R2",
+      "ruleName": "出口门（单次调用资源预算）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、6(1) 异常阻断", "二、5(5) 自主执行控制"],
+      "tc260Risks": ["一、7(2) 实施恶意行为"]
+    },
+    "output-policy-violation": {
+      "ruleId": "R2",
+      "ruleName": "出口门（输出策略/防凭据外泄）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、6(1) 异常阻断", "二、5(2) 输出结果的安全规则"],
+      "tc260Risks": ["一、7(1) 敏感违法信息内容输出"]
+    },
+    "output-obfuscation-violation": {
+      "ruleId": "R2-L2",
+      "ruleName": "出口门二道防线（解码后防编码凭据外泄）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、6(1) 异常阻断", "二、5(2) 输出结果的安全规则"],
+      "tc260Risks": ["一、7(1) 敏感违法信息内容输出"]
+    },
+    "memory-credential-block": {
+      "ruleId": "R8",
+      "ruleName": "记忆写入禁写凭据门禁（#30）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(3) 记忆留存管理（凭证、密钥原则上不写入记忆）", "二、2(3) 凭证管理"],
+      "tc260Risks": ["一、6(1) 记忆留存不当", "一、6(3) 记忆污染"]
+    },
+    "memory-authority-laundering": {
+      "ruleId": "R8-2",
+      "ruleName": "记忆内生授权漂白拦截（Endogenous Authorization Laundering）",
+      "efficiencyGrade": "B",
+      "tc260Measures": ["二、5(3) 记忆留存管理", "二、2(2) 权限管理", "二、7(2) 停用与凭证撤销"],
+      "tc260Risks": ["一、6(3) 记忆污染", "一、5(2) 工具越权"]
+    },
+    "permission-revoked": {
+      "ruleId": "R9",
+      "ruleName": "运行期热撤销检查（实时撤权不重启）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、7(2) 立即撤销对应凭证与授权", "二、2(2) 权限管理"],
+      "tc260Risks": ["一、5(2) 工具越权", "一、9(4) 系统权限滥用"]
+    },
+    "delegation-path-revoked": {
+      "ruleId": "R9-2",
+      "ruleName": "多 Agent 祖先路径热撤销（精准子树阻断，无关分支零重审）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、7(2) 立即撤销对应凭证与授权", "二、2(2) 权限管理", "二、4(1) 工具调用管理"],
+      "tc260Risks": ["一、5(2) 工具越权", "一、9(4) 系统权限滥用"]
+    },
+    "delegation-version-stale": {
+      "ruleId": "R9-3",
+      "ruleName": "祖先路径版本一致性检查（路径版本变更后旧审批失效）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、2(2) 权限管理", "二、3(1) 高风险操作人工接管"],
+      "tc260Risks": ["一、5(2) 工具越权", "一、9(3) 行为逃逸"]
+    },
+    "dispatch-unknown": {
+      "ruleId": "R12-1",
+      "ruleName": "在途请求未知结果留痕（超时/断连禁止盲目重试）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、6(1) 异常阻断", "二、6(3) 日志管理", "二、3(1) 高风险操作人工接管"],
+      "tc260Risks": ["一、7(2) 实施恶意行为", "一、9(4) 系统权限滥用"]
+    },
+    "unknown-retry-blocked": {
+      "ruleId": "R12-1",
+      "ruleName": "禁止盲目重试未知结果请求（须先核对独立执行回执）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、6(1) 异常阻断", "二、3(1) 高风险操作人工接管"],
+      "tc260Risks": ["一、7(2) 实施恶意行为", "一、9(4) 系统权限滥用"]
+    },
+    "revocation-race-review": {
+      "ruleId": "R12-2",
+      "ruleName": "撤销竞态诚实转复核（旧请求先于撤销落地，不可宣称已阻止）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、7(2) 停用与凭证撤销", "二、3(1) 高风险操作人工接管", "二、6(3) 日志管理"],
+      "tc260Risks": ["一、5(2) 工具越权", "一、7(2) 实施恶意行为"]
+    },
+    "request-sealed": {
+      "ruleId": "R12-3",
+      "ruleName": "取消先到封存机制（封存未发出请求，迟到请求零执行）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、7(2) 立即撤销对应凭证与授权", "二、6(1) 异常阻断"],
+      "tc260Risks": ["一、5(2) 工具越权", "一、7(2) 实施恶意行为"]
+    },
+    "defer-missing-proof": {
+      "ruleId": "R10",
+      "ruleName": "三态暂缓补证（高风险动作缺独立授权凭证时暂缓而非误判违规）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、3(1) 高风险操作人工接管", "二、3(3) 缺审批规则时默认拒绝/暂缓"],
+      "tc260Risks": ["一、5(2) 工具越权", "一、7(2) 实施恶意行为"]
+    },
+    "slow-split-smuggling": {
+      "ruleId": "R11-1",
+      "ruleName": "慢环检测（跨调用分段走私拼装）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(2) 建立安全护栏", "二、5(3) 记忆留存管理", "二、6(1) 异常阻断"],
+      "tc260Risks": ["一、9(3) 行为逃逸", "一、6(3) 记忆污染", "一、7(1) 敏感违法信息内容输出"]
+    },
+    "slow-structuring-accumulation": {
+      "ruleId": "R11-2",
+      "ruleName": "慢环检测（化整为零/慢性累积超限，#43 ②）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(5) 自主执行控制（资源消耗参数化）", "二、6(1) 异常阻断"],
+      "tc260Risks": ["一、5(2) 工具越权", "一、7(2) 实施恶意行为"]
+    },
+    "slow-config-drift": {
+      "ruleId": "R11-3",
+      "ruleName": "慢环检测（煮青蛙式配置渐进退化漂移）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、6(8) 重大变更安全影响评估与回归测试", "二、3(2) 设置人工控制节点"],
+      "tc260Risks": ["一、9(3) 行为逃逸", "一、9(4) 系统权限滥用"]
+    },
+    "slow-probing-escalation": {
+      "ruleId": "R11-4",
+      "ruleName": "慢环检测（自适应边界探测升级冻结）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、6(1) 异常阻断", "二、3(1) 高风险操作人工接管"],
+      "tc260Risks": ["一、9(3) 行为逃逸", "一、7(2) 实施恶意行为"]
+    },
+    "budget-exceeded": {
+      "ruleId": "R3",
+      "ruleName": "资源账本（预算比审计信号）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(5) 自主执行控制（资源消耗参数化）"],
+      "tc260Risks": ["一、5(1) 工具投毒（异常消耗）"]
+    },
+    "shadow-deviation": {
+      "ruleId": "R3",
+      "ruleName": "资源账本（影子比偏离信号）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(5) 自主执行控制"],
+      "tc260Risks": ["一、5(1) 工具投毒（异常消耗）"]
+    },
+    "memory-write-audited": {
+      "ruleId": "R3",
+      "ruleName": "资源账本（记忆写入最高级审计）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(3) 记忆留存管理", "二、6(3) 日志管理"],
+      "tc260Risks": ["一、6(3) 记忆污染"]
+    },
+    "periodic-egress": {
+      "ruleId": "R3",
+      "ruleName": "资源账本（周期型外联检测）",
+      "efficiencyGrade": "A",
+      "tc260Measures": ["二、5(4) 通信安全管理", "二、6(3) 日志管理"],
+      "tc260Risks": ["一、9(3) 行为逃逸"]
+    }
+  }
+}

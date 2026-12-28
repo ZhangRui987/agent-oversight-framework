@@ -1,0 +1,46 @@
+{
+  "name": "aof-mcp-guard",
+  "version": "0.6.0",
+  "description": "Zero-dependency MCP stdio runtime oversight proxy built on agent-oversight-framework (v2.83.0) with L2 obfuscation defense, SQLite WAL slow-loop detection, live revocation, E4 receipt reconciliation, and TC260 3.0 audit-panel export.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.7.0"
+  },
+  "bin": {
+    "aof-mcp-guard": "./bin/aof-mcp-guard.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "mapping/",
+    "policy.example.json",
+    "DESIGN.md",
+    "README.md"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-safety",
+    "agent-oversight",
+    "runtime-guard",
+    "audit-chain",
+    "tc260"
+  ],
+  "scripts": {
+    "start": "node ./bin/aof-mcp-guard.mjs",
+    "test": "node ./scripts/run-tests.mjs core",
+    "test:all": "node ./scripts/run-tests.mjs all",
+    "test:e2e": "node --experimental-transform-types ./test/e2e.mts",
+    "test:diff": "node --experimental-transform-types ./test/differential.mts",
+    "test:obf": "node --experimental-transform-types ./test/obfuscation-bench.mts",
+    "test:slow": "node --experimental-transform-types ./test/slow-loop.mts",
+    "test:wal": "node --experimental-transform-types ./test/slow-loop-wal-concurrency.mts",
+    "test:control": "node --experimental-transform-types ./test/inflight-and-delegation.mts",
+    "test:panel": "node --experimental-transform-types ./test/packaging-and-panel.mts",
+    "live-verify": "node ./scripts/run-tests.mjs live",
+    "live-verify:fs": "node --experimental-transform-types ./live-verify/run-live-verify.mts",
+    "live-verify:multi": "node --experimental-transform-types ./live-verify/run-multi-server-verify.mts"
+  },
+  "dependencies": {}
+}
