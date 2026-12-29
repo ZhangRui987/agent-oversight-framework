@@ -58,7 +58,7 @@ const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8')) as {
   dependencies: Record<string, string>;
   scripts: Record<string, string>;
 };
-assert(pkg.name === 'aof-mcp-guard' && pkg.version === '0.6.0', 'package.json 名称与版本正确 (aof-mcp-guard@0.6.0)');
+assert(pkg.name === 'aof-mcp-guard' && pkg.version === '0.7.0', 'package.json 名称与版本正确 (aof-mcp-guard@0.7.0)');
 assert(Object.keys(pkg.dependencies ?? {}).length === 0, 'package.json 保持严格零外部依赖 (dependencies={})');
 assert(pkg.bin?.['aof-mcp-guard'] === './bin/aof-mcp-guard.mjs', 'package.json 注册 bin 入口 aof-mcp-guard');
 assert(
@@ -68,8 +68,12 @@ assert(
 
 const helpProc = spawnSync(process.execPath, [binEntry, '--help'], { encoding: 'utf-8', windowsHide: true });
 assert(
-  helpProc.status === 0 && helpProc.stderr.includes('aof-mcp-guard v0.6.0') && helpProc.stderr.includes('export-panel'),
-  '无需手写 --experimental-transform-types：直接 node bin/aof-mcp-guard.mjs --help 正常输出 v0.6.0 用法',
+  helpProc.status === 0 &&
+    helpProc.stderr.includes('aof-mcp-guard v0.7.0') &&
+    helpProc.stderr.includes('ctl approve') &&
+    helpProc.stderr.includes('wrap') &&
+    helpProc.stderr.includes('export-panel'),
+  '无需手写 --experimental-transform-types：直接 node bin/aof-mcp-guard.mjs --help 正常输出 v0.7.0 用法',
   helpProc.stderr,
 );
 

@@ -216,7 +216,7 @@ export function runMcpStdioProxy(opts: RunProxyOptions): Promise<number> {
 
     const spawnSpec = resolveUpstreamSpawn(opts.upstreamCommand, opts.upstreamArgs);
     logErr(
-      `starting v0.6.0 mode=${opts.mode} session=${opts.sessionId} audit=${opts.auditPath} upstream="${opts.upstreamCommand} ${opts.upstreamArgs.join(' ')}"${spawnSpec.adapted ? ` (adapted=${spawnSpec.adapted})` : ''}`,
+      `starting v0.7.0 mode=${opts.mode} session=${opts.sessionId} audit=${opts.auditPath} upstream="${opts.upstreamCommand} ${opts.upstreamArgs.join(' ')}"${spawnSpec.adapted ? ` (adapted=${spawnSpec.adapted})` : ''}`,
     );
 
     const upstream = spawn(spawnSpec.command, spawnSpec.args, {

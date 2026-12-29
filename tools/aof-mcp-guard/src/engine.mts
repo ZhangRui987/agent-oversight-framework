@@ -158,6 +158,24 @@ export function stripInternalProofAndFreeze(
   return { cleanArgs, payloadSha256, delegationPath, claimedPathVersions, idempotencyKey };
 }
 
+/** 生成脱敏且定长的冻结参数摘要，供人工在 ctl status / approve 中核对即将放行的具体调用，同时绝不将明文密钥写入审计链。 */
+export function summarizeFrozenArgsPreview(args: unknown, maxLen = 360): string {
+  let text = canonicalJson(args ?? {});
+  text = text
+    .replace(/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi, '[REDACTED_PEM]')
+    .replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, 'sk-[REDACTED]')
+    .replace(/\bAKIA[0-9A-Z]{12,}\b/g, 'AKIA[REDACTED]')
+    .replace(/\bgh[pousr]_[A-Za-z0-9_]{12,}\b/g, 'gh_[REDACTED]')
+    .replace(
+      /((?:password|passwd|secret|api[_-]?key|access[_-]?token)\s*"?\s*[:=]\s*")([^"]+)(")/gi,
+      '$1[REDACTED]$3',
+    );
+  if (text.length > maxLen) {
+    return `${text.slice(0, maxLen)}…`;
+  }
+  return text;
+}
+
 export type EntryDisposition = 'allow' | 'block' | 'defer_review';
 
 export interface BeforeCallDecision {
@@ -550,6 +568,7 @@ export class OversightEngine {
             prior_state: existingInflight.state,
             defer_ticket: deferTicket,
             payload_sha256: payloadSha256,
+            frozen_args_preview: summarizeFrozenArgsPreview(cleanArgs),
           },
         });
         if (this.mode === 'enforce') {
@@ -786,6 +805,7 @@ export class OversightEngine {
           request_key: requestKey,
           defer_ticket: deferTicket,
           payload_sha256: payloadSha256,
+          frozen_args_preview: summarizeFrozenArgsPreview(cleanArgs),
           ...proofCheck.detail,
         },
       });
@@ -948,8 +968,11 @@ export class OversightEngine {
       }
     }
 
-    // 全部闸门通过：登记在途账本（dispatched）+ 写入冻结载荷派发锚点
+    // 全部闸门通过：若使用了单次授权凭证则立即原子消费（防重放），随后登记在途账本（dispatched）+ 写入冻结载荷派发锚点
     const nowMs = this.now();
+    if (proofCheck.proofId) {
+      this.revocationGuard.consumeProofIfSingleUse(proofCheck.proofId, nowMs);
+    }
     this.inflightLedger.upsert({
       requestKey,
       sessionId: this.sessionId,

@@ -1,7 +1,7 @@
 {
   "name": "aof-mcp-guard",
-  "version": "0.6.0",
-  "description": "Zero-dependency MCP stdio runtime oversight proxy built on agent-oversight-framework (v2.83.0) with L2 obfuscation defense, SQLite WAL slow-loop detection, live revocation, E4 receipt reconciliation, and TC260 3.0 audit-panel export.",
+  "version": "0.7.0",
+  "description": "Zero-dependency MCP stdio runtime oversight proxy built on agent-oversight-framework (v2.83.0) with L2 obfuscation defense, SQLite WAL slow-loop detection, live operator ctl & human-in-the-loop defer approval, one-command mcp_config wrap, E4 receipt reconciliation, and TC260 3.0 audit-panel export.",
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
@@ -37,6 +37,7 @@
     "test:slow": "node --experimental-transform-types ./test/slow-loop.mts",
     "test:wal": "node --experimental-transform-types ./test/slow-loop-wal-concurrency.mts",
     "test:control": "node --experimental-transform-types ./test/inflight-and-delegation.mts",
+    "test:ctl": "node --experimental-transform-types ./test/ctl-and-wrap.mts",
     "test:panel": "node --experimental-transform-types ./test/packaging-and-panel.mts",
     "live-verify": "node ./scripts/run-tests.mjs live",
     "live-verify:fs": "node --experimental-transform-types ./live-verify/run-live-verify.mts",

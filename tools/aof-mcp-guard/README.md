@@ -14,13 +14,13 @@
 ### 1. 一键运行测试与实战验证（零 `npm install`、零外部依赖）
 
 ```bash
-# 一键运行全部 6 套核心测试（E2E / E4 差分 / 混淆消融 / 慢环 / SQLite WAL 并发 / 打包与主仓面板对接）
+# 一键运行全部 8 套核心测试（E2E / E4 差分 / 混淆消融 / 慢环 / SQLite WAL 并发 / 在途与委托撤销 / 运维 ctl 与 wrap / 打包与主仓面板对接）
 npm test
 
 # 一键运行 2 套真实官方 MCP Server 实战验证（server-filesystem v2.6.0 + server-memory v2.2.4）
 npm run live-verify
 
-# 全量 8 套一键验证
+# 全量 10 套一键验证
 npm run test:all
 
 # 通过 bin 入口零标志运行（自动注入 --experimental-transform-types，Windows 自动适配 npx）
@@ -33,9 +33,37 @@ node bin/aof-mcp-guard.mjs --help
 3. 独立验链 + 真实磁盘文件篡改反测（必 `FAIL` + `exit 1`）
 4. TC260 3.0 附件 2 合规审计报告导出
 
-### 2. 挂到任意真实 MCP Server（Claude Code / Cursor / 本地客户端）
+### 2. 一键纳管客户端 `mcp_config.json` 与运行时人机审批（`wrap` + `ctl`）
 
-在你的 MCP 客户端配置里，用 `aof-mcp-guard` 包裹原有 MCP Server 命令即可（把原有命令放到 `--` 后面）：
+无需手改 JSON 或重启代理，一行命令包裹既有 MCP Server（自动留存 `.aof-bak` 原始备份、幂等防重复嵌套、零 UTF-8 BOM）：
+
+```bash
+# 一键包裹客户端配置中的既有服务（也可在末尾加 `-- <cmd> <args>` 直接挂载新服务）
+node bin/aof-mcp-guard.mjs wrap \
+  --config=~/.gemini/config/mcp_config.json \
+  --server=filesystem \
+  --mode=enforce \
+  --policy=examples/agy-filesystem.policy.json \
+  --audit=logs/agy-fs-audit.jsonl \
+  --revocations=logs/agy-revocations.json \
+  --slow-state=logs/agy-slow-state.db
+
+# 查看纳管状态 / 无损解包还原
+node bin/aof-mcp-guard.mjs list-servers --config=~/.gemini/config/mcp_config.json
+node bin/aof-mcp-guard.mjs unwrap --config=~/.gemini/config/mcp_config.json --server=filesystem
+
+# 查看待人工审批的 defer_review 票据（含脱敏参数摘要）与未核销在途未知单
+node bin/aof-mcp-guard.mjs ctl status --revocations=logs/agy-revocations.json --audit=logs/agy-fs-audit.jsonl
+
+# 独立验链后签发单次冻结参数 SHA-256 绑定凭证（Agent 无需改参注入 _aof_proof，原样重试 1 次即放行，二次重放自动阻断）
+node bin/aof-mcp-guard.mjs ctl approve --revocations=logs/agy-revocations.json --audit=logs/agy-fs-audit.jsonl --ticket=<defer-id>
+
+# 运行期零重启热撤销与恢复
+node bin/aof-mcp-guard.mjs ctl revoke --revocations=logs/agy-revocations.json --tool=search_files --reason="临时冻结"
+node bin/aof-mcp-guard.mjs ctl unrevoke --revocations=logs/agy-revocations.json --tool=search_files
+```
+
+也可在 MCP 客户端配置中手工填写包裹后的配置（把原有命令放到 `--` 后面）：
 
 ```json
 {
@@ -99,7 +127,9 @@ node --experimental-transform-types ../audit-panel/rules/verify-chain.mts \
 | [`bin/aof-mcp-guard.mjs`](bin/aof-mcp-guard.mjs) | 零标志 CLI 启动器（自动注入 `--experimental-transform-types`） |
 | [`scripts/run-tests.mjs`](scripts/run-tests.mjs) | 跨平台（Windows/macOS/Linux）零依赖测试编排脚本 |
 | [`src/panel-export.mts`](src/panel-export.mts) | 主仓 `tools/audit-panel`（`aof-audit-panel/1`）兼容导出器 |
-| [`src/cli.mts`](src/cli.mts) | CLI 入口（`run` / `verify` / `calibrate` / `report` / `reconcile` / `export-panel`） |
+| [`src/ctl.mts`](src/ctl.mts) | 原子化运维控制面与人机审批（`status` / `approve` 单次 SHA-256 签发 / `revoke` / `unrevoke` / `seal` / `resolve-unknown`） |
+| [`src/wrap.mts`](src/wrap.mts) | 客户端 `mcp_config.json` 一键幂等纳管、状态扫描与 `.aof-bak` 无损回滚 |
+| [`src/cli.mts`](src/cli.mts) | CLI 入口（`run` / `ctl` / `wrap` / `unwrap` / `list-servers` / `verify` / `calibrate` / `report` / `reconcile` / `export-panel`） |
 | [`src/proxy.mts`](src/proxy.mts) | MCP stdio JSON-RPC 2.0 透明拦截代理（含冻结参数直通转发） |
 | [`src/engine.mts`](src/engine.mts) | 统一裁决引擎（串联 AOF 核心守卫、二道解码/语义防线、热撤销、三态补证与慢环检测） |
 | [`src/manifest-guard.mts`](src/manifest-guard.mts) | 调用前工具元数据 SHA-256 核验与 Rug-Pull 拦截（`#34`） |
@@ -120,6 +150,7 @@ node --experimental-transform-types ../audit-panel/rules/verify-chain.mts \
 | [`test/slow-loop.mts`](test/slow-loop.mts) | 慢环 4 类检测、跨会话持久化、通道隔离与残余盲区测试套件（17 项） |
 | [`test/slow-loop-wal-concurrency.mts`](test/slow-loop-wal-concurrency.mts) | SQLite WAL 4 进程并发写锤、TOCTOU 防抢跑与双真实 Server 零重启实时联动测试（14 项） |
 | [`test/inflight-and-delegation.mts`](test/inflight-and-delegation.mts) | 在途未知防重试、取消先到封存、撤销竞态转复核、祖先路径版本热撤销与官方 `zod v4` 兼容测试（17 项） |
+| [`test/ctl-and-wrap.mts`](test/ctl-and-wrap.mts) | 运维 `ctl` 单次载荷哈希审批、篡改审计链拒签、防二次重放与 `wrap`/`unwrap` 幂等纳管测试（51 项） |
 | [`test/packaging-and-panel.mts`](test/packaging-and-panel.mts) | 开源打包、Windows `npx` 适配与主仓 `tools/audit-panel` 验链/HTML 渲染对接测试（17 项） |
 | [`live-verify/run-live-verify.mts`](live-verify/run-live-verify.mts) | 官方 `@modelcontextprotocol/server-filesystem` v2.6.0 实战接管全链路验证（39 项） |
 | [`live-verify/run-multi-server-verify.mts`](live-verify/run-multi-server-verify.mts) | 官方 `@modelcontextprotocol/server-memory` v2.2.4 + 双 Server 跨通道慢环联防 + 超快 IO 影子比防抖验证（32 项） |

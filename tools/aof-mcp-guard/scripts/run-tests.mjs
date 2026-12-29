@@ -23,6 +23,7 @@ const CORE_SUITES = [
   'test/slow-loop.mts',
   'test/slow-loop-wal-concurrency.mts',
   'test/inflight-and-delegation.mts',
+  'test/ctl-and-wrap.mts',
   'test/packaging-and-panel.mts',
 ];
 

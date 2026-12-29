@@ -2,6 +2,15 @@
 
 本文件记录 `aof-mcp-guard`（AOF 零依赖 MCP 运行时代理）在特性分支 `feat/aof-mcp-guard` 上的独立演进，不改动主仓 `VERSION` 及 54 项发布门禁。
 
+## v0.7.0 (2026-12-30)
+- **原子化运行时运维控制面与人机审批闭环**（`src/ctl.mts` + `src/revocation-guard.mts` + `src/engine.mts`）：
+  - 新增 `ctl` 子命令族：`status` / `approve` / `revoke` / `unrevoke` / `bump-version` / `seal` / `resolve-unknown` / `prune-proofs`，全程零 UTF-8 BOM 临时文件原子替换写入；
+  - 新增**免改参单次载荷 SHA-256 绑定放行**（`matchByPayloadHash: true` + `singleUse: true`）：`ctl approve --ticket=<defer-id>` 先对审计链执行独立 `verifyAuditFile`（篡改必 fail-closed 拒签），随后签发精确绑定 `(tool, boundPayloadSha256)` 的一次性短期凭证；Agent 无需在参数中注入 `_aof_proof`（100% 兼容开启 `additionalProperties: false` 严格校验的真实 MCP 客户端），原样重试放行 1 次后立即原子标记 `consumedAt`，二次重放自动阻断；
+  - `defer_review` 事件新增脱敏参数摘要（`frozen_args_preview`，自动掩码 `sk-...` / `AKIA...` / PEM 私钥 / 口令键值），供运维在 `ctl status` 中安全核验待批参数。
+- **客户端 `mcp_config.json` 一键幂等纳管与无损回滚**（`src/wrap.mts`）：
+  - 新增 `wrap` / `unwrap` / `list-servers` 子命令，自动留存 `.aof-bak` 原始基线备份，支持既有服务幂等更新（防双层套娃包裹）与直接新增挂载新服务，保留原有 `env` 与扩展属性。
+- 新增 `examples/agy-filesystem.policy.json` 与 `test/ctl-and-wrap.mts`（51 项端到端对抗断言）。
+
 ## v0.6.0 (2026-12-28)
 - **在途未知结果与撤销竞态控制面**（`src/inflight-ledger.mts`）：
   - 支持上游超时（`inflight.upstreamTimeoutMs`）与断连/崩溃持久化记为 `dispatch_unknown`，跨重启禁止盲目重试（`unknown-retry-blocked`）；

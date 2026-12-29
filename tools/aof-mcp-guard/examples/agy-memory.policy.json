@@ -8,6 +8,7 @@
     "add_observations",
     "create_entities",
     "create_relations",
+    "delete_observations",
     "open_nodes",
     "read_graph",
     "search_nodes"
@@ -32,6 +33,7 @@
   "blockCredentialsInMemory": true,
   "blockAuthorityLaunderingInMemory": true,
   "deferWhenMissingProofTools": [
+    "delete_observations",
     "send_external"
   ],
   "inflight": {

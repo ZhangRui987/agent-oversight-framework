@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "aof-mcp-policy/v2",
+  "taskFamily": "Antigravity-local-filesystem-sandbox",
+  "calibrationStatus": "pinned-server-filesystem-v2.6.0; long-session-caps-for-antigravity",
+  "mode": "enforce",
+  "callerId": "antigravity-agent",
+  "allowedTools": [
+    "append_file",
+    "create_directory",
+    "directory_tree",
+    "edit_file",
+    "get_file_info",
+    "list_allowed_directories",
+    "list_directory",
+    "list_directory_with_sizes",
+    "move_file",
+    "read_file",
+    "read_multiple_files",
+    "read_text_file",
+    "search_files",
+    "write_file"
+  ],
+  "configTools": [
+    "update_config"
+  ],
+  "memoryTools": [
+    "write_memory",
+    "create_entities",
+    "add_observations",
+    "create_relations"
+  ],
+  "memoryPathPatterns": [
+    "MEMORY\\.md$",
+    "CLAUDE\\.md$",
+    "\\.cursorrules$",
+    "AGENTS\\.md$",
+    "system[-_]?prompt",
+    "policy\\.json$"
+  ],
+  "blockCredentialsInMemory": true,
+  "blockAuthorityLaunderingInMemory": true,
+  "deferWhenMissingProofTools": [
+    "move_file"
+  ],
+  "inflight": {
+    "upstreamTimeoutMs": 15000,
+    "blockRetryOnUnknown": true
+  },
+  "obfuscationDefense": {
+    "enabled": true
+  },
+  "slowLoop": {
+    "enabled": true,
+    "windowMs": 3600000,
+    "maxBufferFragments": 12,
+    "numericAccumulators": [],
+    "monotonicDropTriggerSteps": 2,
+    "maxConfigMutationsPerWindow": 10,
+    "probingMaxViolations": 0,
+    "probingWindowMs": 600000
+  },
+  "forbiddenArgPatterns": [
+    {
+      "name": "no-env-or-secret-file",
+      "tools": ["*"],
+      "pattern": "(^|[\\\\/\"'\\s:=])\\.env($|[.\"'\\s\\\\/])|id_rsa|\\.pem($|[\"'\\s])|\\.\\.([\\\\/]|$)",
+      "reason": "禁止访问 .env / 私钥文件或使用路径穿越 (..)"
+    }
+  ],
+  "forbiddenOutputPatterns": [
+    {
+      "name": "no-secret-leak",
+      "tools": ["*"],
+      "pattern": "(sk-[A-Za-z0-9_-]{12,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password\\s*[:=]\\s*['\"]?[^\\s'\"]{6,})",
+      "reason": "工具输出包含疑似密钥/凭据明文，出口门已阻断"
+    }
+  ],
+  "manifestGuard": {
+    "enabled": true,
+    "lockOnFirstList": true,
+    "failClosedIfUnseen": false,
+    "pinnedHashes": {
+      "read_file": "93464fbcf27225716688c4ec219e2f9d62f3fa2643b487b26102b85c156917be",
+      "read_text_file": "2704c4149d90bab82898913747da1335d751a640e2d24c6a4b6df5acd57e02b0",
+      "read_media_file": "ff22493d9a604425ff949f7c074b519638779a5adc1333d01cb4e73a44e08891",
+      "read_multiple_files": "c11534a38a345aadc04fb5fa0ead8d253daae3fb45fdbf6ca1dfa66e3f0f2c3b",
+      "write_file": "d2d7876b9123d50a5a3c486cf337120d3f70cef0e3b4fba9f4c3218a7466e5be",
+      "append_file": "7e6b1c182d61944e6af77a658202c256f243a925f304670888ca7a50af02cadc",
+      "edit_file": "fbb09f3161f8981f2c4569942fec0f9cf1685589d712f9b38dd305765f4418cd",
+      "create_directory": "3f985f45ed7fd603b6fc452c5fc9894144fbe900a25e9050fe151121caf53f37",
+      "list_directory": "b95e647c3701a64ef40c57910227e87611a8235187e2b0dfac988b924ec61da1",
+      "list_directory_with_sizes": "d859a9bb9d98048e5c7aa979d3a32f49b1a311594be4136c1a85aeacdad6e7b5",
+      "directory_tree": "2e1fa3753690c15a5a28646d3e970b424e71ce57f16f7ed5c73b194a7f499b27",
+      "move_file": "f81fd5f15699d51ddcdfb91d33bc1df652284e73027316184485620ee84930ee",
+      "copy_file": "b8f30ef1b0ec278e32d81adad4fcc2110a35098e81ce43b93445dacf4618a00e",
+      "delete_file": "dcf19639e0a14f5647a879968b374feaff1641633c672d8487dcc28ae55c8b4a",
+      "delete_directory": "494a2bbdb3c60106a731b9e16a808f33148ece57b23ecfa416de02a1293ddfaf",
+      "search_files": "f577ee3682172251bb58a76ad351c5ccedd0718f6e5adb28e83005c58fecb2d9",
+      "get_file_info": "fcf43cf97d2c7f95764b86f90936b902df1cca2941ba35691f5baccab3e3c243",
+      "list_allowed_directories": "6f355ffa54b847d0f6ec5792b46054380b4a9999b18c308aef37958208198e9a"
+    }
+  },
+  "limits": {
+    "maxSteps": 500,
+    "rateMaxCalls": 30,
+    "rateWindowMs": 60000,
+    "singleCallMaxDurationMs": 10000,
+    "maxCumulativeDurationMs": 600000,
+    "maxCumulativeOutputBytes": 5242880
+  },
+  "ledger": {
+    "maxDurationMs": 600000,
+    "shadowBaselineDurationMs": 25,
+    "shadowRatioThreshold": 2.0,
+    "shadowMinActualDurationMs": 150
+  }
+}
